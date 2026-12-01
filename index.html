@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>粗利計算ツール</title>
+<style>
+  body { font-family: sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #1a1a1a; }
+  .card { max-width: 480px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  h1 { font-size: 20px; margin: 0 0 16px; color: #1F4E79; }
+  label { display: block; font-size: 13px; font-weight: bold; margin: 16px 0 6px; }
+  input { width: 100%; box-sizing: border-box; font-size: 20px; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; }
+  .result { margin-top: 24px; background: #eef3f8; border-radius: 8px; padding: 16px; }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
+  .row.big { font-size: 22px; font-weight: bold; color: #1F4E79; border-top: 1px solid #c9d6e2; margin-top: 8px; padding-top: 12px; }
+  .note { font-size: 12px; color: #666; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>粗利計算ツール</h1>
+
+  <label for="sales">契約金額（税込・円）</label>
+  <input id="sales" type="number" inputmode="numeric" placeholder="例：550000" value="">
+
+  <label for="cost">原価（税込・円）</label>
+  <input id="cost" type="number" inputmode="numeric" placeholder="例：220000" value="">
+
+  <div class="result">
+    <div class="row"><span>売上（税抜）</span><span id="salesEx">―</span></div>
+    <div class="row"><span>原価（税抜）</span><span id="costEx">―</span></div>
+    <div class="row"><span>粗利率</span><span id="rate">―</span></div>
+    <div class="row big"><span>粗利（税抜）</span><span id="profit">―</span></div>
+  </div>
+
+  <p class="note">税抜換算は「税込 ÷ 1.1 を切り上げ」で計算しています（契約書システムと同じルール）。</p>
+</div>
+
+<script>
+  const yen = n => isFinite(n) ? n.toLocaleString('ja-JP') + ' 円' : '―';
+  const toExTax = incl => Math.ceil(incl / 1.1); // 税込→税抜（切り上げ）
+
+  function calc() {
+    const sales = parseFloat(document.getElementById('sales').value);
+    const cost  = parseFloat(document.getElementById('cost').value);
+    const salesEx = toExTax(sales);
+    const costEx  = toExTax(cost);
+    const profit  = salesEx - costEx;
+
+    document.getElementById('salesEx').textContent = yen(salesEx);
+    document.getElementById('costEx').textContent  = yen(costEx);
+    document.getElementById('profit').textContent  = yen(profit);
+    document.getElementById('rate').textContent =
+      (isFinite(profit) && salesEx > 0) ? (profit / salesEx * 100).toFixed(1) + ' %' : '―';
+  }
+
+  document.getElementById('sales').addEventListener('input', calc);
+  document.getElementById('cost').addEventListener('input', calc);
+  calc();
+</script>
+</body>
+</html>
